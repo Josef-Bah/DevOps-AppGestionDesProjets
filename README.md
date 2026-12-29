@@ -182,9 +182,13 @@ docker compose down
 
 ### Pipeline Jenkins
 
-Le `Jenkinsfile` valide Compose, lance les tests backend dans un conteneur Maven relié à une base temporaire, construit les images et supprime ensuite les ressources CI temporaires. Dans Jenkins, créer un pipeline associé au dépôt qui contient ces fichiers et vérifier les outils globaux `JAVA_HOME` et `M2_HOME`.
+Le `Jenkinsfile` valide Compose, lance les tests backend dans un conteneur Maven relié à une base temporaire, construit les images, publie `backend-app:latest` dans un registre privé, puis déploie MySQL et le backend sur le Docker Engine de l'agent Jenkins. Le backend déployé écoute sur `http://localhost:8082`; le stack Compose habituel sur les ports 4200/8081 reste inchangé. Dans Jenkins, créer un pipeline associé au dépôt qui contient ces fichiers et vérifier les outils globaux `JAVA_HOME` et `M2_HOME`.
 
-Pour l'exécuter dans Jenkins, enregistrer le projet dans un dépôt Git puis créer un pipeline « Pipeline script from SCM » qui pointe sur le `Jenkinsfile` à la racine. La publication est désactivée par défaut. Pour l'activer, créer dans Jenkins un identifiant de credentials de type « Username with password » nommé `dockerhub-credentials`, puis lancer le pipeline avec `PUSH_IMAGES` activé et `DOCKERHUB_NAMESPACE` défini. Les secrets ne sont pas stockés dans le dépôt.
+Pour l'exécuter dans Jenkins, enregistrer le projet dans un dépôt Git puis créer un pipeline « Pipeline script from SCM » qui pointe sur le `Jenkinsfile` à la racine. Créer dans Jenkins un credential de type « Username with password » nommé `dockerhub-credentials` avec un jeton du registre, puis lancer le pipeline avec `REGISTRY_URL` (par défaut `docker.io`) et `REGISTRY_NAMESPACE` définis. Le dépôt `backend-app` du registre doit être privé et accessible par ce credential. Le pipeline n'enregistre aucun secret dans le dépôt.
+
+Le déploiement conserve les données MySQL dans le volume Docker `atelier4-mysql-data` et refuse de supprimer un conteneur `mysql` ou `backend-app` qui n'a pas été créé par ce pipeline. Les conteneurs de déploiement sont séparés du stack Compose d'Atelier 3. Les valeurs MySQL du Jenkinsfile sont des valeurs de démonstration ; remplacez-les par des credentials avant toute utilisation hors atelier.
+
+Le guide détaillé de l'Atelier 4 et ses éléments de preuve sont décrits dans [`docs/atelier4-cd.md`](docs/atelier4-cd.md).
 
 ---
 
