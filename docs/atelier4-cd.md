@@ -68,12 +68,20 @@ curl --fail http://127.0.0.1:8082/entreprise/all
 
 Le Jenkinsfile attend que MySQL et le backend soient sains. Il protège les conteneurs portant les mêmes noms mais non gérés par l'atelier au lieu de les supprimer.
 
-## Captures demandées
+## Exécution et preuves
 
-Ajouter après une exécution Jenkins avec le credential et le registre configurés :
+L'exécution Jenkins **Build #2** a terminé avec le statut **SUCCESS** sur le commit `d4950c7`. Elle a publié puis récupéré `docker.io/youb4h/backend-app:latest` dans le dépôt privé Docker Hub. Le digest publié est `sha256:8c56218b93a56894a9a8f6d6b63507bcb03421681a2679343e06f6edac57c4f6`. Les tests Maven ont réussi (1 test, 0 échec), les deux conteneurs de déploiement sont sains et le contrôle HTTP a renvoyé `[]`.
 
-1. `docs/captures/atelier4-jenkins-success.png` — pipeline terminé avec **SUCCESS** ;
-2. `docs/captures/atelier4-docker-ps.png` — sortie de `docker ps` montrant `mysql` et `backend-app` ;
-3. `docs/captures/atelier4-backend-logs.png` — sortie de `docker logs backend-app` confirmant le démarrage.
+Les captures ci-dessous documentent cette exécution réelle. Les captures de terminal reprennent les sorties des commandes exécutées sur l'agent Docker ; aucun secret n'y figure.
 
-Ces captures doivent provenir de l'exécution réelle du pipeline sur le registre privé du compte. Ne pas y inclure de jeton, mot de passe ni donnée sensible.
+### Pipeline Jenkins terminé avec SUCCESS
+
+![Jenkins Build #2 avec le statut SUCCESS](captures/atelier4-jenkins-success.png)
+
+### Conteneurs mysql et backend-app
+
+![Sortie docker ps montrant les deux conteneurs sains](captures/atelier4-docker-ps.png)
+
+### Démarrage du backend
+
+![Logs confirmant le démarrage de Spring Boot et Tomcat](captures/atelier4-backend-logs.png)
